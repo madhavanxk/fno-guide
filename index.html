@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>F&amp;O Trading Floor: student guide</title>
+<meta name="description" content="How to use the F&O Trading Floor simulation: join, trade Nifty and Bank Nifty futures and options, complete strategy missions and explore the learning lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2F5F3; --surface:#FFFFFF; --ink:#15262B; --muted:#56676C; --line:#D3DCD8;
+  --accent:#E3A21A; --accent-ink:#2A1E00; --gain:#1C7A4B; --loss:#B23A2E; --tint:#E6EEEA;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0F1B1F; --surface:#16262B; --ink:#E5ECE9; --muted:#9AAAAE; --line:#2B3C42;
+    --accent:#E8AC2E; --accent-ink:#1E1500; --gain:#4CC48A; --loss:#F0786C; --tint:#1C3036;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 "Source Sans 3",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.12;margin:0;letter-spacing:-0.01em}
+h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:800}
+h2{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700;margin-bottom:.6rem}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:.6rem 0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.read{max-width:44rem}
+.muted{color:var(--muted)}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.brand{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.05rem;text-decoration:none;margin-right:auto}
+.bar nav{display:flex;gap:16px;font-size:.95rem}
+.bar nav a{text-decoration:none;color:var(--muted)}
+.bar nav a:hover{color:var(--ink)}
+@media (max-width:760px){.bar nav{display:none}}
+
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;
+  padding:.7rem 1.2rem;border-radius:10px;border:2px solid var(--accent)}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{padding:.4rem .85rem;font-size:.92rem}
+
+/* hero */
+.hero{padding:56px 0 30px}
+.hero .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+@media (max-width:860px){.hero .grid{grid-template-columns:1fr}}
+.hero p.lead{font-size:1.25rem;max-width:34rem}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.chart{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 10px}
+.chart .cap{font-size:.92rem;color:var(--muted);margin:6px 2px 0}
+.chart svg{width:100%;height:auto;display:block}
+.chart .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chart .tabs button{font:600 .88rem "Source Sans 3",sans-serif;padding:.3rem .7rem;border-radius:999px;
+  border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chart .tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#curve{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+#curve.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion: reduce){#curve.draw{animation:none;stroke-dashoffset:0}}
+.axis{stroke:var(--line);stroke-width:1.5}
+.zero{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4}
+.lossfill{fill:color-mix(in srgb,var(--loss) 14%,transparent)}
+.gainfill{fill:color-mix(in srgb,var(--gain) 14%,transparent)}
+.tick{font:600 12px "Source Sans 3",sans-serif;fill:var(--muted)}
+
+section{padding:46px 0;border-top:1px solid var(--line)}
+
+/* purpose */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:14px}
+@media (max-width:820px){.three{grid-template-columns:1fr}}
+.three h3{margin-bottom:.3rem}
+
+/* steps (real sequences) */
+ol.steps{list-style:none;padding:0;margin:18px 0 0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 58px;max-width:44rem}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;font:800 1.1rem "Bricolage Grotesque",sans-serif;background:var(--ink);color:var(--paper)}
+ol.steps li::after{content:"";position:absolute;left:19px;top:42px;bottom:2px;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps strong{display:block;font-size:1.08rem}
+
+/* day cycle */
+.cycle{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:18px}
+@media (max-width:900px){.cycle{grid-template-columns:repeat(2,1fr)}}
+.cycle div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cycle b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.05rem}
+.cycle .who{font-size:.85rem;color:var(--muted)}
+.cycle .inst{border-color:var(--accent)}
+
+/* tabs table */
+dl.tabsdl{display:grid;grid-template-columns:12rem 1fr;gap:10px 24px;margin:18px 0 0;max-width:52rem}
+dl.tabsdl dt{font-weight:700}
+dl.tabsdl dd{margin:0}
+@media (max-width:640px){dl.tabsdl{grid-template-columns:1fr}dl.tabsdl dd{margin-bottom:8px}}
+
+/* strategy map */
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+@media (max-width:900px){.map{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.map{grid-template-columns:1fr}}
+.map > div{padding:18px;border-right:1px solid var(--line)}
+.map > div:last-child{border-right:0}
+@media (max-width:900px){.map > div{border-bottom:1px solid var(--line)}}
+.map h3{margin-bottom:.2rem}
+.map .def{font-size:.92rem;color:var(--muted);margin:0 0 .6rem}
+.map ul{list-style:none;padding:0;margin:0}
+.map li{padding:5px 0;border-top:1px dashed var(--line);font-size:.98rem}
+.map li.m{font-weight:700}
+.map li.m::after{content:" ★";color:var(--accent)}
+.legend{font-size:.95rem;margin-top:10px}
+.legend span{color:var(--accent)}
+
+/* lab */
+.labs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 34px;margin-top:18px}
+@media (max-width:760px){.labs{grid-template-columns:1fr}}
+.labs article{padding:14px 0;border-top:2px solid var(--ink)}
+.labs .try{background:var(--tint);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.98rem}
+.labs .try b{font-weight:700}
+
+/* rules */
+.rules{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 34px;margin-top:16px}
+@media (max-width:760px){.rules{grid-template-columns:1fr}}
+.rules p{margin:.35rem 0}
+.rules b{font-weight:700}
+.callout{border-left:5px solid var(--loss);background:var(--surface);padding:12px 16px;border-radius:0 10px 10px 0;margin-top:18px;max-width:46rem}
+
+/* tips */
+ul.tips{padding-left:1.2rem;max-width:46rem}
+ul.tips li{margin:.45rem 0}
+
+/* faq */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;max-width:48rem}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:6px}
+
+footer{padding:34px 0 60px;border-top:1px solid var(--line);font-size:.95rem;color:var(--muted)}
+footer .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">F&amp;O Trading Floor</a>
+    <nav aria-label="Sections">
+      <a href="#join">Join</a>
+      <a href="#day">A trading day</a>
+      <a href="#strategies">Strategies</a>
+      <a href="#lab">Learning lab</a>
+      <a href="#rules">Rules</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn small" data-app-link href="https://xime-fno.streamlit.app">Open the app</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap grid">
+      <div>
+        <h1>Learn derivatives by trading them.</h1>
+        <p class="lead">A classroom simulation of Nifty and Bank Nifty futures and options. You start with ₹10 lakh, trade through three classes of market news, and see exactly why your positions make or lose money.</p>
+        <div class="ctas">
+          <a class="btn" data-app-link href="https://xime-fno.streamlit.app">Open the app</a>
+          <a class="btn ghost" href="#join">How to join</a>
+        </div>
+      </div>
+      <figure class="chart" aria-labelledby="chartcap">
+        <div class="tabs" role="group" aria-label="Choose a strategy to see its payoff">
+          <button type="button" data-s="straddle" aria-pressed="true">Long straddle</button>
+          <button type="button" data-s="butterfly" aria-pressed="false">Butterfly</button>
+          <button type="button" data-s="bullcall" aria-pressed="false">Bull call spread</button>
+          <button type="button" data-s="shortstrangle" aria-pressed="false">Short strangle</button>
+        </div>
+        <svg viewBox="0 0 440 250" role="img" aria-labelledby="charttitle">
+          <title id="charttitle">Profit and loss at expiry for the selected strategy</title>
+          <path id="gain" class="gainfill" d=""/>
+          <path id="loss" class="lossfill" d=""/>
+          <line class="axis" x1="30" y1="10" x2="30" y2="230"/>
+          <line class="axis" x1="30" y1="230" x2="430" y2="230"/>
+          <line class="zero" x1="30" y1="130" x2="430" y2="130"/>
+          <text class="tick" x="2" y="134">₹0</text>
+          <text class="tick" x="200" y="247">Nifty at expiry</text>
+          <path id="curve" class="draw" d=""/>
+        </svg>
+        <figcaption class="cap" id="chartcap">Green shading is profit, red is loss. The app draws this chart for every trade you plan, before you place it.</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="why">
+    <div class="wrap">
+      <h2>What the app is for</h2>
+      <div class="three">
+        <div>
+          <h3>See the payoff before you trade</h3>
+          <p>Every strategy comes with its payoff chart, break-evens, maximum profit and loss, and the margin it needs. You understand a position before committing to it.</p>
+        </div>
+        <div>
+          <h3>Feel what textbooks describe</h3>
+          <p>Daily mark-to-market, margin calls, time decay, volatility shocks and expiry settlement happen to your own account, in rupees.</p>
+        </div>
+        <div>
+          <h3>Explain every rupee</h3>
+          <p>After each day, the app splits your gain or loss into delta, gamma, theta and vega, so you can connect pricing theory to what actually happened.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="join">
+    <div class="wrap">
+      <h2>Join in four steps</h2>
+      <p class="read muted">It works on any phone or laptop browser. Nothing to install, no account needed.</p>
+      <ol class="steps">
+        <li><strong>Open the app link your instructor shares.</strong>The first load can take up to a minute if the app was asleep.</li>
+        <li><strong>Tap "I'm a student".</strong>Enter your name, or both names if you are in a pair.</li>
+        <li><strong>Choose a team number and a 4-digit PIN.</strong>Make up a team number, for example your initials and two digits. If it is taken, pick another. Remember both: you will use them again next class, and your partner can log in to the same team on a second phone.</li>
+        <li><strong>Read "How to play" on your first screen.</strong>Then explore. You can plan trades even while the market is closed.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="day">
+    <div class="wrap">
+      <h2>How a trading day works</h2>
+      <p class="read">The game runs for 15 trading days across three classes, five days per class. Each day follows the same cycle. Steps with a gold border are done by your instructor.</p>
+      <div class="cycle">
+        <div class="inst"><b>1. Market opens</b><span class="who">Instructor</span><p>The banner on your screen turns green.</p></div>
+        <div><b>2. Plan</b><span class="who">Your team</span><p>Load a strategy, study the chart, answer the intuition questions.</p></div>
+        <div><b>3. Trade</b><span class="who">Your team</span><p>Write one line on why, then place the order.</p></div>
+        <div class="inst"><b>4. News</b><span class="who">Instructor</span><p>The market closes and the day's headline is released. Prices and volatility move.</p></div>
+        <div><b>5. Settle</b><span class="who">Automatic</span><p>Futures gains and losses move to cash. Short of margin? You get a margin call.</p></div>
+        <div><b>6. Review</b><span class="who">Your team</span><p>Check Portfolio: what changed, and which Greek explains it?</p></div>
+      </div>
+      <p class="read muted">On the last day everything is settled in cash and the final leaderboard is shown.</p>
+    </div>
+  </section>
+
+  <section id="tour">
+    <div class="wrap">
+      <h2>What you will find in the app</h2>
+      <dl class="tabsdl">
+        <dt>Top of the screen</dt><dd>Index levels, implied volatility, the day and class, your account value, cash, margin blocked and free margin. A banner tells you whether the market is open.</dd>
+        <dt>Option chain</dt><dd>Today's futures and option prices, implied volatility and delta for every strike. Shaded cells are in the money.</dd>
+        <dt>Trade</dt><dd>Four steps: load a strategy, review the basket, check your intuition, then explain and place the order. The payoff chart, break-evens and margin appear before you commit.</dd>
+        <dt>Portfolio</dt><dd>Your positions, P&amp;L since entry, Greeks, a payoff chart for everything you hold, daily futures settlements and your trade history.</dd>
+        <dt>Missions</dt><dd>Your strategy checklist. Each one ticks itself when you trade it.</dd>
+        <dt>Leaderboard</dt><dd>Account value, return, margin use, margin calls, liquidations and missions completed for every team.</dd>
+        <dt>News</dt><dd>Every day's headline and how far each index moved.</dd>
+        <dt>Learning lab</dt><dd>Seven interactive tools: binomial trees, Black-Scholes, Greeks, interest rate swaps, currency swaps, credit default swaps and CDOs.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section id="strategies">
+    <div class="wrap">
+      <h2>The strategy map</h2>
+      <p class="read">There are 26 ready-made strategies in four families, as in your textbook. Futures stand in for shares in the hedged positions. You can also build any combination by hand; the app recognises textbook strategies either way.</p>
+      <div class="map">
+        <div>
+          <h3>Naked</h3>
+          <p class="def">One position, fully exposed.</p>
+          <ul>
+            <li class="m">Long call</li><li class="m">Short call</li><li class="m">Long put</li><li class="m">Short put</li><li class="m">Long futures</li><li class="m">Short futures</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Hedge</h3>
+          <p class="def">Futures protected or covered by an option.</p>
+          <ul>
+            <li class="m">Covered call</li><li class="m">Protective put</li><li>Reverse hedge</li><li>Covered put</li><li>Partial hedge</li><li>Collar</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Spread</h3>
+          <p class="def">Options of one type at different strikes.</p>
+          <ul>
+            <li class="m">Bull call spread</li><li class="m">Bear put spread</li><li class="m">Bear call spread</li><li class="m">Bull put spread</li><li class="m">Long call butterfly</li><li class="m">Long put butterfly</li><li>Iron condor</li><li>Box spread</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Combination</h3>
+          <p class="def">Calls and puts together.</p>
+          <ul>
+            <li class="m">Long straddle</li><li class="m">Short straddle</li><li class="m">Long strangle</li><li class="m">Short strangle</li><li class="m">Strip</li><li class="m">Strap</li>
+          </ul>
+        </div>
+      </div>
+      <p class="legend"><span>★</span> Counts towards one of your nine missions: any naked position, covered call, protective put, any vertical spread, butterfly, straddle, strangle, strip and strap. The unstarred strategies are optional extras worth exploring.</p>
+    </div>
+  </section>
+
+  <section id="lab">
+    <div class="wrap">
+      <h2>The learning lab</h2>
+      <p class="read">Open the Learning lab tab any time, even when the market is closed. Each tool uses the game's live index level, volatility and days to expiry, so the numbers match what you trade.</p>
+      <div class="labs">
+        <article>
+          <h3>Binomial trees</h3>
+          <p>Builds a Cox-Ross-Rubinstein tree, shows the replicating portfolio and how the price converges to Black-Scholes.</p>
+          <p class="try"><b>Try this:</b> set the steps to 1, then 6. Watch the price zig-zag towards the Black-Scholes line. Then choose an American put at a high strike and look for red early-exercise nodes.</p>
+        </article>
+        <article>
+          <h3>Black-Scholes</h3>
+          <p>Works through d₁, d₂, N(d₁), N(d₂) and both prices, with a put-call parity check.</p>
+          <p class="try"><b>Try this:</b> leave the index unchanged and raise volatility from 14% to 20%. Why does the call get more expensive when nothing else moved?</p>
+        </article>
+        <article>
+          <h3>Greeks</h3>
+          <p>Delta, gamma, theta, vega and rho in rupees per lot, charted against the index level and time to expiry.</p>
+          <p class="try"><b>Try this:</b> compare the gamma curve with many days left and with one day left. Where is an option most sensitive near expiry? Then look at how rho grows with time to expiry.</p>
+        </article>
+        <article>
+          <h3>Interest rate swap</h3>
+          <p>A fixed-for-floating swap against MIBOR: par rate, bond-method valuation, cash flows and comparative advantage.</p>
+          <p class="try"><b>Try this:</b> set the floating rate to rise by 25 bps a period. Who gains, the fixed payer or the fixed receiver?</p>
+        </article>
+        <article>
+          <h3>Currency swap</h3>
+          <p>An Indian company with a dollar loan swaps it into rupees: it receives dollars to service the loan and pays rupees. Valued as two bonds and as forward contracts; the methods agree.</p>
+          <p class="try"><b>Try this:</b> move the spot rate from ₹92.6 to ₹96 per dollar. The company's dollar loan gets more expensive, so how does the swap protect it?</p>
+        </article>
+        <article>
+          <h3>Credit default swap</h3>
+          <p>Prices protection from default intensity and recovery, and shows the credit triangle shortcut.</p>
+          <p class="try"><b>Try this:</b> raise default intensity from 2% to 5%. What happens to a CDS you bought at 120 bps?</p>
+        </article>
+        <article>
+          <h3>CDO</h3>
+          <p>A loan pool split into equity, mezzanine and senior tranches, with defaults linked by asset correlation.</p>
+          <p class="try"><b>Try this:</b> drag asset correlation from 0 to 0.9. The pool's average loss never changes, so why does the senior tranche start losing money? This is the story of 2008.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="rules">
+    <div class="wrap">
+      <h2>Rules of the game</h2>
+      <div class="rules">
+        <p><b>Your account.</b> Every team starts with ₹10 lakh. One Nifty lot is 65 units and one Bank Nifty lot is 30, matching NSE.</p>
+        <p><b>Prices.</b> Options are priced with Black-Scholes, with a realistic volatility smile. You buy at the ask and sell at the bid, so every trade has a small cost.</p>
+        <p><b>Margin.</b> Futures and sold options block margin. Bought options cost only their premium. Hedged strategies need much less margin than naked ones.</p>
+        <p><b>Daily settlement.</b> Futures gains and losses move into your cash at the end of each day, just like variation margin.</p>
+        <p><b>Margin calls.</b> If your free margin turns negative after a day's news, you get a margin call. Fix it by reducing positions before the next day is released. There is no option to add cash.</p>
+        <p><b>Liquidation.</b> An unmet margin call means positions are closed automatically, one at a time, until your account is back within margin.</p>
+        <p><b>Expiry.</b> On the last day every position is settled in cash: options at intrinsic value, futures at the closing index level.</p>
+        <p><b>Winning.</b> The highest account value tops the leaderboard. Missions, margin calls, liquidations and the reasons you record show how well you managed risk.</p>
+      </div>
+      <div class="callout">
+        <p><b>A word on naked option selling.</b> Short straddles and strangles collect premium and look great on quiet days. One big news day can wipe out weeks of gains and trigger a margin call. Check the maximum loss before you sell.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulated">
+    <div class="wrap">
+      <h2>A simulated market: what it includes and what it doesn't</h2>
+      <p class="read">The app does not use live or historical NSE data. Prices come from a model, so every team trades the same market and your instructor controls the events.</p>
+      <div class="rules">
+        <p><b>Where prices come from.</b> The game starts from index levels and volatilities set by your instructor, close to the real market on the day the game began.</p>
+        <p><b>How they move.</b> Each time a new day is released, both indices move by a random amount plus the effect of that day's headline, and volatility rises or falls.</p>
+        <p><b>How contracts are priced.</b> Futures follow the index with cost of carry. Options are priced with Black-Scholes and a volatility smile, with a bid-ask spread on every trade.</p>
+        <p><b>Why your profits are still meaningful.</b> Profits and losses are calculated consistently using the simulated prices. The payoff patterns and Greeks illustrate how derivatives behave, while margin requirements are simplified for teaching.</p>
+      </div>
+      <h3 style="margin-top:22px">Not included</h3>
+      <ul class="tips">
+        <li><b>Live or intraday prices.</b> Prices change only when your instructor releases a day, and they will not match today's actual Nifty.</li>
+        <li><b>Limit orders and an order book.</b> Every order fills immediately at the bid or the ask.</li>
+        <li><b>More than one expiry.</b> There is one monthly series, so calendar spreads and weekly expiries are not available.</li>
+        <li><b>Stock futures and options.</b> Only Nifty and Bank Nifty contracts are traded.</li>
+        <li><b>Brokerage, STT and taxes.</b> The bid-ask spread is the only trading cost.</li>
+        <li><b>Exact NSE margin.</b> Margin is a teaching approximation of SPAN, not the exchange's actual figure, and you cannot add cash to meet a margin call.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="tips">
+    <div class="wrap">
+      <h2>Getting the most out of it</h2>
+      <ul class="tips">
+        <li><b>Predict first.</b> Answer the "Check your intuition" questions before revealing the answer. Being wrong here is cheap and teaches the most.</li>
+        <li><b>Write real reasons.</b> One honest line, such as "expect RBI to cut, so moderately bullish with limited risk". You will use these in the class debrief.</li>
+        <li><b>Read the news like a trader.</b> Ask how each headline moves the index and volatility, then which of your Greeks it hits.</li>
+        <li><b>Do every mission, not just the profitable ones.</b> A losing strip teaches as much as a winning one.</li>
+        <li><b>Watch time decay.</b> If you hold bought options through quiet days, check how much theta costs you each day.</li>
+        <li><b>Use the Portfolio breakdown.</b> After each day, find which Greek explains most of your change.</li>
+        <li><b>Use the lab between classes.</b> It always works, even when the market is closed.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>The order button says "Market closed". What do I do?</summary><p>Trading opens only while your instructor has the market open. Your basket stays where it is; place the order as soon as the banner turns green. Meanwhile you can explore everything else.</p></details>
+      <details><summary>My screen hasn't changed after the instructor released news.</summary><p>The app checks for updates every 10 seconds. If it still looks stale, refresh the page and log in again with your team number and PIN. Your account is saved.</p></details>
+      <details><summary>I forgot my PIN.</summary><p>Ask your instructor. After five wrong PINs, the team is locked for 10 minutes.</p></details>
+      <details><summary>Can two of us use one team account?</summary><p>Yes. Log in on both phones with the same team number and PIN. One can place orders while the other studies the Greeks and payoff chart.</p></details>
+      <details><summary>Why didn't my strategy tick a mission?</summary><p>Missions count the strategy you actually open. An order that only closes positions, or a hand-built basket that doesn't match a textbook shape, won't count. The Trade tab tells you which strategy the app recognises before you place the order.</p></details>
+      <details><summary>Why is my cash different from my account value?</summary><p>Account value includes the market value of your options and any futures gain or loss not yet settled. Cash moves when you pay or receive option premiums, and when futures are settled each day.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <p>Prices are simulated and margin rules are simplified for teaching. This is not a replica of NSE trading or investment advice.</p>
+    <a class="btn small" data-app-link href="https://xime-fno.streamlit.app">Open the app</a>
+  </div>
+</footer>
+
+<script>
+// Set your app's address here once. Every "Open the app" button uses it.
+const APP_URL = "https://xime-fno.streamlit.app";
+document.querySelectorAll("[data-app-link]").forEach(a => { a.href = APP_URL; a.target = "_blank"; a.rel = "noopener"; });
+
+// Expiry payoff of simple strategies, in "points" relative to the at-the-money strike K = 0.
+const P = {
+  straddle:      x => Math.abs(x) - 6,
+  butterfly:     x => Math.max(x + 8, 0) - 2 * Math.max(x, 0) + Math.max(x - 8, 0) - 2,
+  bullcall:      x => Math.min(Math.max(x, 0), 8) - 3.5,
+  shortstrangle: x => 4 - Math.max(x - 6, 0) - Math.max(-6 - x, 0)
+};
+const X0 = 30, X1 = 430, Y0 = 130, SCALE = 8;
+function toXY(x, y){ return [X0 + (x + 20) / 40 * (X1 - X0), Math.max(14, Math.min(226, Y0 - y * SCALE))]; }
+function draw(name, animate){
+  const f = P[name], pts = [];
+  for (let i = 0; i <= 200; i++){ const x = -20 + i * 0.2; pts.push([x, f(x)]); }
+  const line = pts.map(([x, y], i) => (i ? "L" : "M") + toXY(x, y).map(v => v.toFixed(1)).join(" ")).join(" ");
+  const area = sign => "M" + toXY(-20, 0).join(" ") + " " +
+    pts.map(([x, y]) => "L" + toXY(x, sign > 0 ? Math.max(y, 0) : Math.min(y, 0)).map(v => v.toFixed(1)).join(" ")).join(" ") +
+    " L" + toXY(20, 0).join(" ") + " Z";
+  document.getElementById("gain").setAttribute("d", area(1));
+  document.getElementById("loss").setAttribute("d", area(-1));
+  const c = document.getElementById("curve");
+  c.setAttribute("d", line);
+  c.classList.remove("draw");
+  if (animate){ void c.getBoundingClientRect(); c.classList.add("draw"); }
+}
+document.querySelectorAll(".chart .tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".chart .tabs button").forEach(o => o.setAttribute("aria-pressed", o === b ? "true" : "false"));
+  draw(b.dataset.s, true);
+}));
+draw("straddle", true);
+</script>
+</body>
+</html>
